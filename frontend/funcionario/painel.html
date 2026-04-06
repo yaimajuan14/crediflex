@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Dashboard Administrativo</h1>
+      <p>
+        Visualize rapidamente os indicadores principais da operação:
+        total emprestado, total recebido e parcelas pendentes.
+      </p>
+
+      <div class="quick-links">
+        <a href="clientes.html">Ir para clientes</a>
+        <a href="emprestimos.html">Ir para empréstimos</a>
+        <a href="cobranca.html">Ir para cobrança</a>
+        <a href="perfil-cliente.html">Ir para perfil do cliente</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      <img src="/img/dash.png" alt="Dashboard" style="width:100%;height:auto;border-radius:8px;">
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Resumo geral</h2>
+
+    <div class="cards-grid">
+      <div class="dashboard-card">
+        <h3>Total emprestado</h3>
+        <p id="totalEmprestado">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Total recebido</h3>
+        <p id="totalRecebido">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Parcelas pendentes</h3>
+        <p id="parcelasPendentes">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Status geral</h3>
+        <p>Ativo</p>
+      </div>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="carregarDashboard()">Atualizar dashboard</button>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Acesso rápido</h2>
+    <div class="cards-grid">
+      <div class="dashboard-card">
+        <h3>Clientes</h3>
+        <p style="font-size:16px;color:#e5e7eb;">Cadastro e busca de clientes</p>
+        <div class="section-actions">
+          <a class="btn-primary" href="clientes.html">Abrir</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Empréstimos</h3>
+        <p style="font-size:16px;color:#e5e7eb;">Criar, listar e baixar contratos</p>
+        <div class="section-actions">
+          <a class="btn-primary" href="emprestimos.html">Abrir</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Cobrança</h3>
+        <p style="font-size:16px;color:#e5e7eb;">Receber parcelas e ver atrasos</p>
+        <div class="section-actions">
+          <a class="btn-primary" href="cobranca.html">Abrir</a>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Perfil do cliente</h3>
+        <p style="font-size:16px;color:#e5e7eb;">Histórico, score e situação</p>
+        <div class="section-actions">
+          <a class="btn-primary" href="perfil-cliente.html">Abrir</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  async function carregarDashboard(){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:3000/api/emprestimos/dashboard", {
+        headers:{
+          "Authorization":"Bearer " + token
+        }
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao carregar dashboard");
+        return;
+      }
+
+      document.getElementById("totalEmprestado").innerText = data.totalEmprestado;
+      document.getElementById("totalRecebido").innerText = data.totalRecebido;
+      document.getElementById("parcelasPendentes").innerText = data.parcelasPendentes;
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao carregar dashboard");
+    }
+  }
+
+  carregarDashboard();
+</script>
+
+</body>
+</html>

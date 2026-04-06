@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - CrediFlex</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="login-page">
+  <div class="login-card">
+    <h2 class="section-title">Entrar</h2>
+    <p class="login-note">Bem-vindo ao <strong>CrediFlex</strong>. Faça login com suas credenciais para acessar seu painel.</p>
+
+    <div class="form-box">
+      <input id="cnpj" placeholder="CPF/CNPJ" autocomplete="username">
+      <div class="password-group">
+        <input id="password" type="password" placeholder="Senha" autocomplete="current-password">
+        <label class="show-password">
+          <input id="showPassword" type="checkbox" />
+          <span>Mostrar senha</span>
+        </label>
+      </div>
+      <button class="btn-primary" onclick="login()">Entrar</button>
+    </div>
+
+    <p class="login-note" style="margin-top: 18px;">
+      Caso não possua conta, faça o cadastro presencialmente na empresa física.
+    </p>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast toast-${type} toast-show`;
+    setTimeout(() => {
+      toast.className = 'toast';
+    }, 2800);
+  }
+
+
+  const showPassword = document.getElementById('showPassword');
+  const passwordInput = document.getElementById('password');
+  if (showPassword && passwordInput) {
+    showPassword.addEventListener('change', () => {
+      passwordInput.type = showPassword.checked ? 'text' : 'password';
+    });
+  }
+
+  async function login(){
+
+    const cnpj = document.getElementById("cnpj").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("http://localhost:3000/api/auth/login",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        cnpj,
+        password
+      })
+    });
+
+    const data = await res.json();
+
+    if(data.token){
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      showToast("Login realizado com sucesso.", 'success');
+
+      setTimeout(() => {
+        if(data.user.role === "funcionario" || data.user.role === "admin"){
+          window.location = "/funcionario/painel.html";
+        } else {
+          window.location = "/cliente/cliente.html";
+        }
+      }, 900);
+
+    }else{
+      showToast(data.error || "Erro no login", 'error');
+    }
+
+  }
+</script>
+
+</body>
+</html>

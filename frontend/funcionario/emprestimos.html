@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Empréstimos - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Gestão de Empréstimos</h1>
+      <p>
+        Cadastre novos empréstimos, consulte contratos, acompanhe parcelas
+        e visualize a situação financeira de cada operação.
+      </p>
+
+      <div class="quick-links">
+        <a href="painel.html">Dashboard</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="cobranca.html">Cobrança</a>
+        <a href="perfil-cliente.html">Perfil do cliente</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      <img src="/img/emprestimos.png" alt="Empréstimos" style="width:100%;height:auto;border-radius:8px;">
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Criar Empréstimo</h2>
+
+    <div class="form-grid">
+      <input id="cliente_cnpj" placeholder="CNPJ do cliente" maxlength="18" oninput="formatarCNPJ(this)">
+      <input id="valor_total" placeholder="Valor total do empréstimo" oninput="formatarValor(this); calcularAutomatico()">
+      <input id="parcelas" placeholder="Número de parcelas" oninput="calcularAutomatico()">
+      <input id="juros" placeholder="Juros (20%)" readonly>
+      <input id="total_com_juros" placeholder="Total com juros" readonly>
+      <input id="valor_parcela_calc" placeholder="Valor por parcela" readonly>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="criarEmprestimo()">Criar Empréstimo</button>
+      <button class="btn-secondary" onclick="limparFormularioEmprestimo()">Limpar</button>
+    </div>
+
+    <div id="resultadoEmprestimo" class="result-box hidden"></div>
+  </section>
+
+  <section class="section-box">
+    <h2>Lista de Empréstimos</h2>
+
+    <div class="section-actions" style="justify-content: space-between; align-items: center;">
+      <button class="btn-primary" onclick="abrirEmprestimos(this)">Abrir</button>
+      <div class="search-box">
+        <input id="buscarCnpj" placeholder="Buscar por CNPJ" onkeydown="if(event.key==='Enter') filtrarEmprestimos()" />
+        <button class="search-btn" onclick="filtrarEmprestimos()" type="button" aria-label="Buscar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="17.5" y1="17.5" x2="22" y2="22"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="boxEmprestimos" class="hidden">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>CNPJ</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaEmprestimos"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Parcelas do Empréstimo</h2>
+
+    <div id="boxParcelas" class="hidden">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Parcela</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaParcelas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Baixar Contrato</h2>
+
+    <div class="form-grid">
+      <input id="contrato_cnpj" placeholder="CNPJ do empréstimo">
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="baixarContrato()">Baixar contrato</button>
+    </div>
+    <div id="contratoLista" class="result-box hidden"></div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  async function criarEmprestimo() {
+    try{
+      const clienteCnpj = document.getElementById("cliente_cnpj").value.replace(/\D/g, '');
+      const valorTotalInput = document.getElementById("valor_total").value;
+      const valorTotal = parseFloat(valorTotalInput.replace(/[^\d,]/g, '').replace(',', '.'));
+      const parcelas = parseInt(document.getElementById("parcelas").value);
+
+      if(!clienteCnpj || clienteCnpj.length !== 14 || !valorTotal || !parcelas){
+        alert("Preencha todos os campos do empréstimo corretamente. CNPJ deve ter 14 dígitos.");
+        return;
+      }
+
+      const jurosPercentual = 0.20;
+      const juros = parseFloat((valorTotal * jurosPercentual).toFixed(2));
+      const totalComJuros = parseFloat((valorTotal + juros).toFixed(2));
+      const valorParcela = parseFloat((totalComJuros / parcelas).toFixed(2));
+
+      const res = await fetch("http://localhost:3000/api/emprestimos/criar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + localStorage.getItem("token")
+        },
+        body: JSON.stringify({
+          cliente_cnpj: clienteCnpj,
+          valor_total: valorTotal,
+          quantidade_parcelas: parcelas,
+          juros: juros,
+          valor_total_com_juros: totalComJuros,
+          valor_parcela: valorParcela
+        })
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao criar empréstimo");
+        return;
+      }
+
+      const box = document.getElementById("resultadoEmprestimo");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+Empréstimo criado com sucesso
+
+ID: ${data.emprestimo?.id || "-"}
+Cliente CNPJ: ${clienteCnpj}
+Valor total: R$ ${formatarValorDisplay(valorTotal)}
+Juros (20%): R$ ${formatarValorDisplay(juros)}
+Total com juros: R$ ${formatarValorDisplay(totalComJuros)}
+Parcelas: ${data.emprestimo?.quantidade_parcelas || parcelas}
+Valor por parcela: R$ ${formatarValorDisplay(valorParcela)}
+      `;
+
+      alert(data.message || "Empréstimo criado com sucesso");
+      limparFormularioEmprestimo();
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao criar empréstimo");
+    }
+  }
+
+  function limparFormularioEmprestimo(){
+    document.getElementById("cliente_cnpj").value = "";
+    document.getElementById("valor_total").value = "";
+    document.getElementById("parcelas").value = "";
+    // Los campos calculados se limpian automáticamente en calcularAutomatico()
+  }
+
+  async function abrirEmprestimos(button){
+    const box = document.getElementById("boxEmprestimos");
+    const hidden = box.classList.contains("hidden");
+
+    if(hidden){
+      box.classList.remove("hidden");
+      button.innerText = "Fechar";
+      await carregarEmprestimos();
+      box.scrollIntoView({ behavior:"smooth", block:"start" });
+    }else{
+      box.classList.add("hidden");
+      button.innerText = "Abrir";
+    }
+  }
+
+  async function carregarEmprestimos(){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:3000/api/emprestimos/listar",{
+        headers:{
+          "Authorization":"Bearer " + token
+        }
+      });
+
+      const emprestimos = await res.json();
+
+      console.log("Empréstimos carregados:", emprestimos); // Debug
+
+      if(!res.ok){
+        alert(emprestimos.error || "Erro ao carregar empréstimos");
+        return;
+      }
+
+      const tabela = document.getElementById("tabelaEmprestimos");
+      tabela.innerHTML = "";
+
+      if(!emprestimos.length){
+        tabela.innerHTML = `
+          <tr>
+            <td colspan="5">Nenhum empréstimo encontrado</td>
+          </tr>
+        `;
+        return;
+      }
+
+      emprestimos.forEach(emp => {
+        console.log("Empréstimo:", emp.id, "CNPJ:", emp.cnpj); // Debug
+        const statusClass = getStatusClass(emp.status || "pendente");
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${emp.id}</td>
+            <td>${emp.cnpj || "-"}</td>
+            <td>R$ ${emp.valor_total_com_juros ? emp.valor_total_com_juros.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : emp.valor_total}</td>
+            <td class="${statusClass}">${emp.status || "pendente"}</td>
+            <td>
+              <button class="btn-secondary" onclick="verParcelas(${emp.id})">Ver parcelas</button>
+              <button class="btn-primary" onclick="baixarContratoDireto(${emp.id})">Contrato</button>
+            </td>
+          </tr>
+        `;
+      });
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao carregar empréstimos");
+    }
+  }
+
+  async function verParcelas(emprestimo_id){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(
+        `http://localhost:3000/api/emprestimos/${emprestimo_id}/parcelas`,
+        {
+          headers:{
+            "Authorization":"Bearer " + token
+          }
+        }
+      );
+
+      const parcelas = await res.json();
+
+      if(!res.ok){
+        alert(parcelas.error || "Erro ao carregar parcelas");
+        return;
+      }
+
+      const tabela = document.getElementById("tabelaParcelas");
+      const box = document.getElementById("boxParcelas");
+
+      box.classList.remove("hidden");
+      tabela.innerHTML = "";
+
+      if(!parcelas.length){
+        tabela.innerHTML = `
+          <tr>
+            <td colspan="4">Nenhuma parcela encontrada</td>
+          </tr>
+        `;
+        box.scrollIntoView({ behavior:"smooth", block:"start" });
+        return;
+      }
+
+      parcelas.forEach(p => {
+        let statusTexto = "pendente";
+        let statusClass = "status-pendente";
+
+        if(p.pago){
+          statusTexto = "pago";
+          statusClass = "status-pago";
+        }
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${p.numero_parcela}</td>
+            <td>R$ ${p.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="${statusClass}">${statusTexto}</td>
+            <td>
+              ${
+                p.pago
+                  ? "Pago"
+                  : `<button class="btn-primary" onclick="marcarComoPaga(${p.id})">Receber</button>`
+              }
+            </td>
+          </tr>
+        `;
+      });
+
+      box.scrollIntoView({ behavior:"smooth", block:"start" });
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao carregar parcelas");
+    }
+  }
+
+  window.marcarComoPaga = async function(id){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`http://localhost:3000/api/emprestimos/cobrancas/pagar/${id}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || "Erro ao registrar pagamento");
+        return;
+      }
+
+      alert(data.message || "Pagamento registrado com sucesso");
+      carregarEmprestimos();
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao registrar pagamento");
+    }
+  };
+
+  function baixarContrato(){
+    const token = localStorage.getItem("token");
+    const cnpj = document.getElementById("contrato_cnpj").value.trim();
+
+    if(!cnpj){
+      alert("Informe o CNPJ do empréstimo");
+      return;
+    }
+
+    // Fetch loans to find the ID by CNPJ
+    fetch("http://localhost:3000/api/emprestimos/listar", {
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    })
+    .then(async response => {
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        alert(errorData.error || "Erro ao buscar empréstimos");
+        throw new Error("Erro ao buscar empréstimos");
+      }
+      return response.json();
+    })
+    .then(emprestimos => {
+      const matches = emprestimos.filter(emp => normalizeCnpj(emp.cnpj) === normalizeCnpj(cnpj));
+      const contratoLista = document.getElementById("contratoLista");
+
+      if (!matches.length) {
+        contratoLista.classList.add("hidden");
+        contratoLista.innerHTML = "";
+        alert("Empréstimo não encontrado para o CNPJ informado");
+        return;
+      }
+
+      if (matches.length === 1) {
+        contratoLista.classList.add("hidden");
+        contratoLista.innerHTML = "";
+
+        const confirmar = confirm("Deseja baixar o contrato deste empréstimo?");
+        if (confirmar) {
+          window.open(`http://localhost:3000/api/emprestimos/contrato/${matches[0].id}?token=${token}`);
+        }
+
+        return;
+      }
+
+      let html = `<strong>Foram encontrados ${matches.length} empréstimos para este CNPJ. Selecione um para baixar:</strong>`;
+      html += `<div class="table-wrapper"><table><thead><tr><th>ID</th><th>Data</th><th>Valor</th><th>Ação</th></tr></thead><tbody>`;
+
+      matches.forEach(item => {
+        const dt = item.created_at ? new Date(item.created_at).toLocaleDateString() : "-";
+        html += `<tr><td>${item.id}</td><td>${dt}</td><td>R$ ${item.valor_total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td><button class="btn-secondary" onclick="if(confirm('Deseja baixar o contrato deste empréstimo?')) window.open('http://localhost:3000/api/emprestimos/contrato/${item.id}?token=${token}')">Baixar</button></td></tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+      contratoLista.innerHTML = html;
+      contratoLista.classList.remove("hidden");
+    })
+    .catch(error => {
+      console.error(error);
+      alert("Erro ao baixar contrato");
+    });
+  }
+
+  function baixarContratoDireto(id){
+    try{
+      const token = localStorage.getItem("token");
+      const confirmar = confirm("Deseja baixar o contrato deste empréstimo?");
+      if(!confirmar) return;
+
+      window.open(`http://localhost:3000/api/emprestimos/contrato/${id}?token=${token}`);
+    }catch(error){
+      console.error(error);
+      alert("Erro ao baixar contrato");
+    }
+  }
+
+  function normalizeCnpj(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    return value
+      .toString()
+      .toLowerCase()
+      .replace(/[\.\-\/\s]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function filtrarEmprestimos(){
+    const termo = document.getElementById("buscarCnpj").value.trim().toLowerCase();
+    console.log("Termo de busca original:", termo); // Debug
+
+    const termoNormalizado = normalizeCnpj(termo);
+    console.log("Termo normalizado:", termoNormalizado); // Debug
+
+    const rows = document.querySelectorAll("#tabelaEmprestimos tr");
+
+    rows.forEach(row => {
+      const cnpjTexto = row.children[1]?.innerText || "";
+      const cnpjNormalizado = normalizeCnpj(cnpjTexto);
+      console.log("CNPJ na linha:", cnpjTexto, "normalizado:", cnpjNormalizado); // Debug
+
+      const matches = cnpjNormalizado.includes(termoNormalizado) ||
+                     cnpjTexto.toLowerCase().includes(termo.toLowerCase());
+
+      row.style.display = matches ? "" : "none";
+    });
+  }
+
+  function formatarCNPJ(input) {
+    let value = input.value.replace(/\D/g, '');
+    if (value.length > 14) value = value.slice(0, 14);
+    value = value.replace(/(\d{2})(\d)/, '$1.$2');
+    value = value.replace(/(\d{3})(\d)/, '$1.$2');
+    value = value.replace(/(\d{3})(\d)/, '$1/$2');
+    value = value.replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    input.value = value;
+  }
+
+  function formatarValor(input) {
+    let value = input.value.replace(/\D/g, '');
+    if (value) {
+      // Convertir a número y formatear
+      const numero = parseFloat(value) / 100;
+      input.value = 'R$ ' + numero.toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    } else {
+      input.value = '';
+    }
+  }
+
+  function calcularAutomatico() {
+    const valorTotalInput = document.getElementById("valor_total").value;
+    const parcelasInput = document.getElementById("parcelas").value;
+
+    if (!valorTotalInput || !parcelasInput) {
+      // Limpiar campos si no hay datos completos
+      document.getElementById("juros").value = "";
+      document.getElementById("total_com_juros").value = "";
+      document.getElementById("valor_parcela_calc").value = "";
+      return;
+    }
+
+    const valorTotal = parseFloat(valorTotalInput.replace(/[^\d,]/g, '').replace(',', '.'));
+    const parcelas = parseInt(parcelasInput);
+
+    if (valorTotal > 0 && parcelas > 0) {
+      const jurosPercentual = 0.20;
+      const juros = parseFloat((valorTotal * jurosPercentual).toFixed(2));
+      const totalComJuros = parseFloat((valorTotal + juros).toFixed(2));
+      const valorParcela = parseFloat((totalComJuros / parcelas).toFixed(2));
+
+      document.getElementById("juros").value = 'R$ ' + juros.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("total_com_juros").value = 'R$ ' + totalComJuros.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("valor_parcela_calc").value = 'R$ ' + valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }
+
+  function formatarValorDisplay(valor) {
+    return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+</script>
+
+</body>
+</html>

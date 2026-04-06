@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Perfil do Cliente - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Perfil do Cliente</h1>
+      <p>
+        Consulte informações completas do cliente, histórico de empréstimos,
+        score e atualize dados cadastrais.
+      </p>
+
+      <div class="quick-links">
+        <a href="painel.html">Dashboard</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="emprestimos.html">Empréstimos</a>
+        <a href="cobranca.html">Cobrança</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      <img src="/img/perfildocliente.png" alt="Perfil do cliente" style="width:100%;height:auto;border-radius:8px;">
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Consultar Cliente</h2>
+
+    <div class="form-grid">
+      <input id="perfil_cliente_busca" placeholder="CPF ou CNPJ do cliente">
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="verPerfilCompleto()">Ver perfil</button>
+      <button class="btn-secondary" onclick="limparPerfil()">Limpar</button>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Todos os Clientes</h2>
+    <p>Lista completa de todos os clientes cadastrados no sistema.</p>
+
+    <div class="table-wrapper">
+      <table id="tabelaTodosClientes">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>CNPJ</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabelaClientes">
+          <tr>
+            <td colspan="7">Carregando clientes...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="boxPerfil" class="section-box hidden">
+    <h2>Resumo do Cliente</h2>
+
+    <div class="cards-grid">
+      <div class="dashboard-card">
+        <h3>Nome</h3>
+        <p id="perfilNome" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>CPF</h3>
+        <p id="perfilCpf" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>CNPJ</h3>
+        <p id="perfilCnpj" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>E-mail</h3>
+        <p id="perfilEmail" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Telefone</h3>
+        <p id="perfilTelefone" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Total emprestado</h3>
+        <p id="perfilTotalEmprestado">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Total pago</h3>
+        <p id="perfilTotalPago">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Score</h3>
+        <p id="perfilScore">0</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Classificação</h3>
+        <p id="perfilClassificacao" style="font-size:20px;color:#fff;">-</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="boxEditar" class="section-box hidden">
+    <h2>Editar Informações do Cliente</h2>
+
+    <div class="form-grid">
+      <input id="editarNome" placeholder="Nome">
+      <input id="editarEmail" placeholder="E-mail">
+      <input id="editarTelefone" placeholder="Telefone">
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="salvarEdicaoCliente()">Salvar alterações</button>
+    </div>
+  </section>
+
+  <section id="boxHistorico" class="section-box hidden">
+    <h2>Histórico de Empréstimos</h2>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Valor total</th>
+            <th>Parcelas</th>
+            <th>Valor por parcela</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaHistoricoEmprestimos"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  let clienteAtualId = null;
+
+  function normalizeCpfCnpj(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    return value
+      .toString()
+      .toLowerCase()
+      .replace(/[\.\-\/\s]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const telefone = document.getElementById("editarTelefone");
+    telefone.addEventListener("input", (e) => {
+      e.target.value = aplicarMascaraTelefone(e.target.value);
+    });
+  });
+
+  async function verPerfilCompleto(){
+    try{
+      const token = localStorage.getItem("token");
+      const termo = document.getElementById("perfil_cliente_busca").value.trim();
+
+      if(!termo){
+        alert("Informe CPF ou CNPJ");
+        return;
+      }
+
+      const buscaRes = await fetch(
+        `http://localhost:3000/api/clientes/buscar?termo=${encodeURIComponent(termo)}`,
+        {
+          headers:{
+            "Authorization":"Bearer " + token
+          }
+        }
+      );
+
+      const clientes = await buscaRes.json();
+
+      if(!buscaRes.ok){
+        alert(clientes.error || "Erro ao buscar cliente");
+        return;
+      }
+
+      if(!clientes.length){
+        alert("Cliente não encontrado");
+        return;
+      }
+
+      const cliente_id = clientes[0].id;
+      clienteAtualId = cliente_id;
+
+      const perfilRes = await fetch(
+        `http://localhost:3000/api/clientes/perfil/${cliente_id}`,
+        {
+          headers:{
+            "Authorization":"Bearer " + token
+          }
+        }
+      );
+
+      const perfilData = await perfilRes.json();
+
+      if(!perfilRes.ok){
+        alert(perfilData.error || "Erro ao carregar perfil");
+        return;
+      }
+
+      const scoreRes = await fetch(
+        `http://localhost:3000/api/clientes/score/${cliente_id}`,
+        {
+          headers:{
+            "Authorization":"Bearer " + token
+          }
+        }
+      );
+
+      const scoreData = await scoreRes.json();
+
+      if(!scoreRes.ok){
+        alert(scoreData.error || "Erro ao carregar score");
+        return;
+      }
+
+      document.getElementById("perfilNome").innerText = perfilData.cliente?.nome || "-";
+      document.getElementById("perfilCpf").innerText = perfilData.cliente?.cpf || "-";
+      document.getElementById("perfilCnpj").innerText = perfilData.cliente?.cnpj || "-";
+      document.getElementById("perfilEmail").innerText = perfilData.cliente?.email || "-";
+      document.getElementById("perfilTelefone").innerText = perfilData.cliente?.telefone || "-";
+      document.getElementById("perfilTotalEmprestado").innerText = perfilData.totalEmprestado || 0;
+      document.getElementById("perfilTotalPago").innerText = perfilData.totalPago || 0;
+      document.getElementById("perfilScore").innerText = scoreData.score || 0;
+      document.getElementById("perfilClassificacao").innerText = scoreData.classificacao || "-";
+
+      document.getElementById("editarNome").value = perfilData.cliente?.nome || "";
+      document.getElementById("editarEmail").value = perfilData.cliente?.email || "";
+      document.getElementById("editarTelefone").value = perfilData.cliente?.telefone || "";
+
+      const tabela = document.getElementById("tabelaHistoricoEmprestimos");
+      tabela.innerHTML = "";
+
+      if(!perfilData.emprestimos || !perfilData.emprestimos.length){
+        tabela.innerHTML = `
+          <tr>
+            <td colspan="5">Nenhum empréstimo encontrado para este cliente</td>
+          </tr>
+        `;
+      }else{
+        perfilData.emprestimos.forEach(emp => {
+          const status = emp.status || "pendente";
+          const statusClass = getStatusClass(status);
+
+          tabela.innerHTML += `
+            <tr>
+              <td>${emp.id}</td>
+              <td>R$ ${emp.valor_total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td>${emp.quantidade_parcelas}</td>
+              <td>R$ ${emp.valor_parcela.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td class="${statusClass}">${status}</td>
+            </tr>
+          `;
+        });
+      }
+
+      document.getElementById("boxPerfil").classList.remove("hidden");
+      document.getElementById("boxEditar").classList.remove("hidden");
+      document.getElementById("boxHistorico").classList.remove("hidden");
+
+      document.getElementById("boxPerfil").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao carregar perfil do cliente");
+    }
+  }
+
+  async function salvarEdicaoCliente(){
+    try{
+      const token = localStorage.getItem("token");
+
+      if(!clienteAtualId){
+        alert("Nenhum cliente carregado para edição");
+        return;
+      }
+
+      const nome = document.getElementById("editarNome").value.trim();
+      const email = document.getElementById("editarEmail").value.trim();
+      const telefone = document.getElementById("editarTelefone").value.trim();
+
+      if(!nome || !email || !telefone){
+        alert("Preencha nome, e-mail e telefone");
+        return;
+      }
+
+      const res = await fetch(
+        `http://localhost:3000/api/clientes/editar/${clienteAtualId}`,
+        {
+          method:"PUT",
+          headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer " + token
+          },
+          body:JSON.stringify({
+            nome,
+            email,
+            telefone
+          })
+        }
+      );
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao atualizar cliente");
+        return;
+      }
+
+      alert(data.message || "Cliente atualizado com sucesso");
+      verPerfilCompleto();
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao atualizar cliente");
+    }
+  }
+
+  function limparPerfil(){
+    clienteAtualId = null;
+
+    document.getElementById("perfil_cliente_busca").value = "";
+
+    document.getElementById("perfilNome").innerText = "-";
+    document.getElementById("perfilCpf").innerText = "-";
+    document.getElementById("perfilCnpj").innerText = "-";
+    document.getElementById("perfilEmail").innerText = "-";
+    document.getElementById("perfilTelefone").innerText = "-";
+    document.getElementById("perfilTotalEmprestado").innerText = "0";
+    document.getElementById("perfilTotalPago").innerText = "0";
+    document.getElementById("perfilScore").innerText = "0";
+    document.getElementById("perfilClassificacao").innerText = "-";
+
+    document.getElementById("editarNome").value = "";
+    document.getElementById("editarEmail").value = "";
+    document.getElementById("editarTelefone").value = "";
+
+    document.getElementById("tabelaHistoricoEmprestimos").innerHTML = "";
+
+    document.getElementById("boxPerfil").classList.add("hidden");
+    document.getElementById("boxEditar").classList.add("hidden");
+    document.getElementById("boxHistorico").classList.add("hidden");
+  }
+
+  // Cargar todos los clientes al iniciar la página
+  document.addEventListener("DOMContentLoaded", () => {
+    carregarTodosClientes();
+  });
+
+  async function carregarTodosClientes(){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:3000/api/clientes", {
+        headers:{
+          "Authorization":"Bearer " + token
+        }
+      });
+
+      const clientes = await res.json();
+
+      if(!res.ok){
+        console.error("Erro ao carregar clientes:", clientes.error);
+        document.getElementById("corpoTabelaClientes").innerHTML = `
+          <tr>
+            <td colspan="7">Erro ao carregar clientes</td>
+          </tr>
+        `;
+        return;
+      }
+
+      mostrarClientesNaTabela(clientes);
+
+    }catch(error){
+      console.error("Erro ao carregar clientes:", error);
+      document.getElementById("corpoTabelaClientes").innerHTML = `
+        <tr>
+          <td colspan="7">Erro ao carregar clientes</td>
+        </tr>
+      `;
+    }
+  }
+
+  function mostrarClientesNaTabela(clientes){
+    const corpoTabela = document.getElementById("corpoTabelaClientes");
+
+    if(!clientes || !clientes.length){
+      corpoTabela.innerHTML = `
+        <tr>
+          <td colspan="7">Nenhum cliente encontrado</td>
+        </tr>
+      `;
+      return;
+    }
+
+    corpoTabela.innerHTML = "";
+
+    clientes.forEach(cliente => {
+      const linha = document.createElement("tr");
+
+      linha.innerHTML = `
+        <td>${cliente.id}</td>
+        <td>${cliente.nome || "-"}</td>
+        <td>${cliente.cpf || "-"}</td>
+        <td>${cliente.cnpj || "-"}</td>
+        <td>${cliente.email || "-"}</td>
+        <td>${cliente.telefone || "-"}</td>
+        <td>
+          <button class="btn-primary" onclick="verPerfilCliente(${cliente.id})">Ver Perfil</button>
+        </td>
+      `;
+
+      corpoTabela.appendChild(linha);
+    });
+  }
+
+  async function verPerfilCliente(clienteId){
+    try{
+      const token = localStorage.getItem("token");
+
+      // Buscar información básica del cliente para llenar el campo de búsqueda
+      const res = await fetch(`http://localhost:3000/api/clientes/perfil/${clienteId}`, {
+        headers:{
+          "Authorization":"Bearer " + token
+        }
+      });
+
+      const perfilData = await res.json();
+
+      if(!res.ok){
+        alert(perfilData.error || "Erro ao carregar dados do cliente");
+        return;
+      }
+
+      // Llenar el campo de búsqueda con el CNPJ o CPF del cliente
+      const termoBusca = perfilData.cliente?.cnpj || perfilData.cliente?.cpf || "";
+      document.getElementById("perfil_cliente_busca").value = termoBusca;
+
+      // Llamar a la función existente para mostrar el perfil completo
+      await verPerfilCompleto();
+
+    }catch(error){
+      console.error("Erro ao carregar perfil do cliente:", error);
+      alert("Erro ao carregar perfil do cliente");
+    }
+  }
+</script>
+
+</body>
+</html>

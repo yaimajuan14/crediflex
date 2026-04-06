@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Conta - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Minha Conta</h1>
+      <p>
+        Consulte suas informações, altere sua senha e gerencie seu acesso
+        com segurança.
+      </p>
+
+      <div class="quick-links">
+        <a href="../index.html">Início</a>
+        <a href="../login.html">Login</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      ESPAÇO PARA IMAGEM / CONTA
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Dados da Conta</h2>
+
+    <div class="cards-grid">
+      <div class="dashboard-card">
+        <h3>Nome</h3>
+        <p id="contaNome" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>CNPJ</h3>
+        <p id="contaCnpj" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Email</h3>
+        <p id="contaEmail" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Telefone</h3>
+        <p id="contaTelefone" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Perfil</h3>
+        <p id="contaRole" style="font-size:20px;color:#fff;">-</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Alterar Senha</h2>
+
+    <div class="form-grid">
+      <div class="password-field">
+        <input id="senhaAtual" type="password" placeholder="Senha atual">
+        <button type="button" class="btn-secondary" onclick="togglePassword('senhaAtual')">Mostrar</button>
+      </div>
+      <div class="password-field">
+        <input id="novaSenha" type="password" placeholder="Nova senha">
+        <button type="button" class="btn-secondary" onclick="togglePassword('novaSenha')">Mostrar</button>
+      </div>
+      <div class="password-field">
+        <input id="confirmarNovaSenha" type="password" placeholder="Confirmar nova senha">
+        <button type="button" class="btn-secondary" onclick="togglePassword('confirmarNovaSenha')">Mostrar</button>
+      </div>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="alterarSenha()">Salvar nova senha</button>
+      <button class="btn-secondary" onclick="limparFormularioSenha()">Limpar</button>
+    </div>
+
+    <div id="resultadoSenha" class="result-box hidden"></div>
+  </section>
+
+  <section class="section-box">
+    <h2>Alterar Dados Pessoais</h2>
+
+    <div class="form-grid">
+      <div class="input-field">
+        <input id="novoEmail" type="email" placeholder="Novo email">
+      </div>
+      <div class="input-field">
+        <input id="novoTelefone" type="tel" placeholder="Novo telefone">
+      </div>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="alterarDados()">Salvar alterações</button>
+      <button class="btn-secondary" onclick="limparFormularioDados()">Limpar</button>
+    </div>
+
+    <div id="resultadoDados" class="result-box hidden"></div>
+  </section>
+
+  <section class="section-box">
+    <h2>Sessão</h2>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="logout()">Sair da conta</button>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  function traduzirRole(role){
+    if(role === "funcionario") return "Funcionário";
+    if(role === "cliente") return "Cliente";
+    if(role === "admin") return "Administrador";
+    return role || "-";
+  }
+
+//   function definirNavbarConta(){
+//     const user = getUser();
+
+//     if(!user){
+//       renderNavbar("visitante");
+//       return;
+//     }
+
+//     if(user.role === "employee" || user.role === "admin"){
+//       renderNavbar();
+//     }else{
+//       renderNavbar("cliente");
+//     }
+//   }
+
+  function carregarDadosConta(){
+    const user = getUser();
+
+    if(!user){
+      alert("Nenhuma sessão encontrada");
+      window.location.href = "login.html";
+      return;
+    }
+
+    document.getElementById("contaNome").innerText = user.nome || "-";
+    document.getElementById("contaCnpj").innerText = user.cnpj || "-";
+    document.getElementById("contaEmail").innerText = user.email || "-";
+    document.getElementById("contaTelefone").innerText = user.telefone || "-";
+    document.getElementById("contaRole").innerText = traduzirRole(user.role);
+  }
+
+  function togglePassword(fieldId){
+    const field = document.getElementById(fieldId);
+    if(!field) return;
+    field.type = field.type === "password" ? "text" : "password";
+    const btn = field.nextElementSibling;
+    if(btn && btn.tagName === "BUTTON"){
+      btn.innerText = field.type === "password" ? "Mostrar" : "Ocultar";
+    }
+  }
+
+  function limparFormularioSenha(){
+    document.getElementById("senhaAtual").value = "";
+    document.getElementById("novaSenha").value = "";
+    document.getElementById("confirmarNovaSenha").value = "";
+    document.getElementById("resultadoSenha").classList.add("hidden");
+    document.getElementById("resultadoSenha").innerHTML = "";
+  }
+
+  function validarSenhaForte(senha){
+    const minimo = 8;
+    const temLetraMaiuscula = /[A-Z]/.test(senha);
+    const temLetraMinuscula = /[a-z]/.test(senha);
+    const temNumero = /[0-9]/.test(senha);
+    const temSimbolo = /[!@#\$%\^&\*]/.test(senha);
+    if(senha.length < minimo){
+      return `A senha deve ter pelo menos ${minimo} caracteres.`;
+    }
+    if(!temLetraMaiuscula){
+      return "A senha deve conter ao menos uma letra maiúscula.";
+    }
+    if(!temLetraMinuscula){
+      return "A senha deve conter ao menos uma letra minúscula.";
+    }
+    if(!temNumero){
+      return "A senha deve conter ao menos um número.";
+    }
+    if(!temSimbolo){
+      return "A senha deve conter ao menos um símbolo especial (!@#$%^&*).";
+    }
+    return "";
+  }
+
+  async function alterarSenha(){
+    try{
+      const token = localStorage.getItem("token");
+      const senhaAtual = document.getElementById("senhaAtual").value.trim();
+      const novaSenha = document.getElementById("novaSenha").value.trim();
+      const confirmarNovaSenha = document.getElementById("confirmarNovaSenha").value.trim();
+
+      if(!senhaAtual || !novaSenha || !confirmarNovaSenha){
+        alert("Preencha todos os campos para alterar a senha");
+        return;
+      }
+
+      if(novaSenha !== confirmarNovaSenha){
+        alert("A confirmação da nova senha não confere");
+        return;
+      }
+
+      const valida = validarSenhaForte(novaSenha);
+      if(valida){
+        alert(valida);
+        return;
+      }
+
+      const res = await fetch("http://localhost:3000/api/auth/alterar-senha", {
+        method:"PUT",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + token
+        },
+        body:JSON.stringify({
+          senhaAtual,
+          novaSenha
+        })
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao alterar senha");
+        return;
+      }
+
+      const box = document.getElementById("resultadoSenha");
+      box.classList.remove("hidden");
+      box.innerHTML = data.message || "Senha alterada com sucesso";
+
+      alert(data.message || "Senha alterada com sucesso");
+      limparFormularioSenha();
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao alterar senha");
+    }
+  }
+
+  function limparFormularioDados(){
+    document.getElementById("novoEmail").value = "";
+    document.getElementById("novoTelefone").value = "";
+    document.getElementById("resultadoDados").classList.add("hidden");
+    document.getElementById("resultadoDados").innerHTML = "";
+  }
+
+  async function alterarDados(){
+    try{
+      const token = localStorage.getItem("token");
+      const novoEmail = document.getElementById("novoEmail").value.trim();
+      const novoTelefone = document.getElementById("novoTelefone").value.trim();
+
+      if(!novoEmail && !novoTelefone){
+        alert("Preencha pelo menos um campo para alterar");
+        return;
+      }
+
+      const updates = {};
+      if(novoEmail) updates.email = novoEmail;
+      if(novoTelefone) updates.telefone = novoTelefone;
+
+      const res = await fetch("http://localhost:3000/api/users/profile", {
+        method:"PUT",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + token
+        },
+        body:JSON.stringify(updates)
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao alterar dados");
+        return;
+      }
+
+      const box = document.getElementById("resultadoDados");
+      box.classList.remove("hidden");
+      box.innerHTML = data.message || "Dados alterados com sucesso";
+
+      alert(data.message || "Dados alterados com sucesso");
+      limparFormularioDados();
+
+      // Update localStorage user
+      const user = getUser();
+      if(user){
+        if(novoEmail) user.email = novoEmail;
+        if(novoTelefone) user.telefone = novoTelefone;
+        localStorage.setItem("user", JSON.stringify(user));
+      }
+      carregarDadosConta();
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao alterar dados");
+    }
+  }
+
+  renderNavbar();
+  carregarDadosConta();
+</script>
+
+</body>
+</html>

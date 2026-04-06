@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Clientes - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Gestão de Clientes</h1>
+      <p>Cadastre clientes com dados completos para operações de crédito.</p>
+    </div>
+    <div class="page-image-placeholder">
+      <img src="/img/clientes.png" alt="Cliente" style="width:100%;height:auto;border-radius:8px;">
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Cadastrar Cliente</h2>
+
+    <div class="form-grid">
+      <input id="nome" placeholder="Nome do cliente">
+      <input id="cpf_cliente" placeholder="CPF">
+      <input id="cnpj_cliente" placeholder="CNPJ">
+      <input id="email" placeholder="E-mail">
+      <input id="telefone" placeholder="Telefone">
+      <input id="senha" placeholder="Senha inicial" readonly>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="criarCliente()">Criar Cliente</button>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  document.getElementById("cpf_cliente").addEventListener("input", (e)=>{
+    e.target.value = aplicarMascaraCPF(e.target.value);
+  });
+
+  document.getElementById("cnpj_cliente").addEventListener("input", (e)=>{
+    e.target.value = aplicarMascaraCNPJ(e.target.value);
+    // Generar contraseña automáticamente basada en CNPJ
+    const cnpjLimpo = e.target.value.replace(/[^\d]/g, '');
+    document.getElementById("senha").value = cnpjLimpo;
+  });
+
+  document.getElementById("telefone").addEventListener("input", (e)=>{
+    e.target.value = aplicarMascaraTelefone(e.target.value);
+  });
+
+  async function criarCliente(){
+    try{
+      const token = localStorage.getItem("token");
+
+      const nome = document.getElementById("nome").value.trim();
+      const cpf = document.getElementById("cpf_cliente").value.trim();
+      const cnpj = document.getElementById("cnpj_cliente").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const telefone = document.getElementById("telefone").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      if(!nome || !cnpj || !email || !telefone){
+        alert("Preencha todos os campos obrigatórios do cliente (CPF é opcional para empresas)");
+        return;
+      }
+
+      // La contraseña se genera automáticamente del CNPJ
+      if(!senha || senha.length !== 14){
+        alert("CNPJ inválido - deve ter exatamente 14 dígitos");
+        return;
+      }
+
+      const res = await fetch("http://localhost:3000/api/users", {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + token
+        },
+        body:JSON.stringify({
+          nome,
+          cpf,
+          cnpj,
+          email,
+          telefone,
+          password: senha,
+          role:"cliente"
+        })
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao criar cliente");
+        return;
+      }
+
+      alert(data.message || "Cliente criado com sucesso");
+      
+      // Limpiar formulario automáticamente después de 2 segundos
+      setTimeout(() => {
+        limparFormularioCliente();
+      }, 2000);
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao criar cliente");
+    }
+  }
+
+  function limparFormularioCliente(){
+    document.getElementById("nome").value = "";
+    document.getElementById("cpf_cliente").value = "";
+    document.getElementById("cnpj_cliente").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("telefone").value = "";
+    document.getElementById("senha").value = "";
+  }
+</script>
+</body>
+</html>

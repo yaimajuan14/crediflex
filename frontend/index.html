@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>CrediFlex</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>CrediFlex: seu crédito parcelado com segurança e estratégia</h1>
+    <p>
+      Transformamos o acesso ao crédito em uma jornada clara, rápida e digital. Seja
+      cliente ou parceiro, controle seu empréstimo, acompanhe parcelas e receba suporte
+      personalizado. Tudo com responsabilidade e transparência.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="login.html">Entrar na sua conta</a>
+      <a class="btn-secondary" href="#sobre">Conheça mais</a>
+    </div>
+  </div>
+  <div class="hero-media">
+    <div class="carousel-wrapper">
+      <div class="carousel" id="homeCarousel">
+        <div class="carousel-item active" style="background-image: url('https://picsum.photos/id/1043/1200/700');"></div>
+        <div class="carousel-item" style="background-image: url('https://picsum.photos/id/1055/1200/700');"></div>
+        <div class="carousel-item" style="background-image: url('https://picsum.photos/id/1060/1200/700');"></div>
+      </div>
+      <div class="carousel-controls">
+        <button onclick="prevSlide()">&#10094;</button>
+        <button onclick="nextSlide()">&#10095;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <section id="sobre" class="about-area">
+    <h2 class="section-title">Sobre a CrediFlex</h2>
+    <div class="about-grid">
+      <div class="card feature-card">
+        <h3>Missão</h3>
+        <p>Fornecer crédito ético, acessível e transparente para clientes e empresas, com análise responsável de risco.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>Visão</h3>
+        <p>Ser referência nacional em crédito parcelado pela confiança e experiência digital personalizada.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>Valores</h3>
+        <p>Honestidade, proximidade com o cliente, inovação contínua e segurança de dados.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona" class="process-area">
+    <h2 class="section-title">Como funciona</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>1. Cadastro Seguro</h3>
+        <p>Cadastramos o cliente presencialmente e com todas as verificações legais.</p>
+      </div>
+      <div class="card">
+        <h3>2. Proposta Personalizada</h3>
+        <p>Simulações e parcelamentos claros que cabem no orçamento do cliente.</p>
+      </div>
+      <div class="card">
+        <h3>3. Painel 24/7</h3>
+        <p>Acompanhe contrato, parcelas e situação em tempo real direto no portal.</p>
+      </div>
+      <div class="card">
+        <h3>4. Suporte Especializado</h3>
+        <p>Canal de atendimento com equipe dedicada para dúvidas e renegociações.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  let slideIndex = 0;
+  const slides = document.querySelectorAll('.carousel-item');
+  const totalSlides = slides.length;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === index);
+    });
+  }
+
+  function nextSlide(){
+    slideIndex = (slideIndex + 1) % totalSlides;
+    showSlide(slideIndex);
+  }
+
+  function prevSlide(){
+    slideIndex = (slideIndex - 1 + totalSlides) % totalSlides;
+    showSlide(slideIndex);
+  }
+
+  setInterval(nextSlide, 5000);
+</script>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  renderNavbar();
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Contratos - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Meus Contratos</h1>
+      <p>Aqui você visualiza os contratos emitidos para seus empréstimos. Os contratos ativos (com parcelas pendentes) aparecem primeiro.</p>
+    </div>
+  </section>
+
+  <section class="section-box">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Empréstimo</th>
+            <th>Valor Total</th>
+            <th>Início</th>
+            <th>Contrato</th>
+            <th>Situación</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaContratos"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  async function carregarContratos(){
+    const token = localStorage.getItem("token");
+
+    if(!token){
+      window.location.href = "../login.html";
+      return;
+    }
+
+    try {
+      const [empRes, parcRes] = await Promise.all([
+        fetch("http://localhost:3000/api/emprestimos/me", {
+          headers: { "Authorization": "Bearer " + token }
+        }),
+        fetch("http://localhost:3000/api/emprestimos/parcelas/me", {
+          headers: { "Authorization": "Bearer " + token }
+        })
+      ]);
+
+      const [emprestimos, parcelas] = await Promise.all([empRes.json(), parcRes.json()]);
+
+      if(!empRes.ok){
+        throw new Error(emprestimos.error || "Erro ao buscar empréstimos");
+      }
+
+      if(!parcRes.ok){
+        throw new Error(parcelas.error || "Erro ao buscar parcelas");
+      }
+
+      const statusPorEmp = {};
+
+      parcelas.forEach(p => {
+        if(!statusPorEmp[p.emprestimo_id]) {
+          statusPorEmp[p.emprestimo_id] = { pendente: false, total: 0, pagos: 0 };
+        }
+
+        if(p.pago){
+          statusPorEmp[p.emprestimo_id].pagos++;
+        } else {
+          statusPorEmp[p.emprestimo_id].pendente = true;
+        }
+
+        statusPorEmp[p.emprestimo_id].total++;
+      });
+
+      const lista = emprestimos.map(emp => {
+        const curso = statusPorEmp[emp.id] || { pendente: false, total: 0, pagos: 0 };
+        const ativo = curso.pendente;
+        return { ...emp, ativo };
+      });
+
+      lista.sort((a, b) => {
+        if(a.ativo === b.ativo) {
+          const aDate = new Date(a.data_inicio || a.created_at || null);
+          const bDate = new Date(b.data_inicio || b.created_at || null);
+          return bDate - aDate;
+        }
+        return a.ativo ? -1 : 1;
+      });
+
+      const tabela = document.getElementById("tabelaContratos");
+      tabela.innerHTML = "";
+
+      if(!lista.length){
+        tabela.innerHTML = `<tr><td colspan="6">Nenhum contrato encontrado</td></tr>`;
+        return;
+      }
+
+      lista.forEach(emprestimo => {
+        const statusText = emprestimo.ativo ? "Ativo" : "Encerrado";
+        const dataInicio = emprestimo.data_inicio ? new Date(emprestimo.data_inicio).toLocaleDateString() : "-";
+        const contratoFile = emprestimo.contrato_pdf ? emprestimo.contrato_pdf : "Indisponível";
+        const botaoContrato = emprestimo.contrato_pdf
+          ? `<button class="btn-primary" onclick="baixarContrato(${emprestimo.id}, '${contratoFile}')">Baixar contrato</button>`
+          : "-";
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${emprestimo.id}</td>
+            <td>R$ ${emprestimo.valor_total}</td>
+            <td>${dataInicio}</td>
+            <td>${contratoFile}</td>
+            <td>${statusText}</td>
+            <td>${botaoContrato}</td>
+          </tr>
+        `;
+      });
+
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Erro ao carregar contratos");
+    }
+  }
+
+  async function baixarContrato(emprestimoId, arquivo) {
+    const token = localStorage.getItem("token");
+    if(!token) return;
+
+    const confirmar = confirm(`Deseja baixar o contrato ${arquivo} ?`);
+    if(!confirmar) return;
+
+    try {
+      const res = await fetch(`http://localhost:3000/api/emprestimos/contrato/${emprestimoId}`, {
+        headers: { "Authorization": "Bearer " + token }
+      });
+
+      if(!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Não foi possível baixar o contrato");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = arquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Erro ao baixar contrato");
+    }
+  }
+
+  carregarContratos();
+</script>
+
+</body>
+</html>

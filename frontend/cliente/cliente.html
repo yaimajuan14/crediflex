@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel do Cliente - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Painel do Cliente</h1>
+      <p>
+        Acompanhe seu empréstimo, consulte suas parcelas, veja sua situação
+        atual e baixe seu contrato sempre que precisar.
+      </p>
+
+      <div class="quick-links">
+        <a href="#dados">Meus dados</a>
+        <a href="#emprestimos">Meu empréstimo</a>
+        <a href="#parcelas">Minhas parcelas</a>
+        <a href="#resumo">Resumo financeiro</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      ESPAÇO PARA IMAGEM / CLIENTE
+    </div>
+  </section>
+
+  <section id="dados" class="section-box">
+    <h2>Meus Dados</h2>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="window.location.href='../funcionario/conta.html'">Alterar</button>
+    </div>
+
+    <div class="cards-grid">
+      <div class="dashboard-card">
+        <h3>Nome</h3>
+        <p id="clienteNome" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>CNPJ</h3>
+        <p id="clienteCnpj" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>E-mail</h3>
+        <p id="clienteEmail" style="font-size:20px;color:#fff;">-</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Telefone</h3>
+        <p id="clienteTelefone" style="font-size:20px;color:#fff;">-</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-box" id="resumo">
+  <h2>Resumo Financeiro</h2>
+
+  <div class="cards-grid">
+    <div class="dashboard-card">
+      <h3>Total do empréstimo</h3>
+      <p id="resumoTotalEmprestimo">0</p>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Total pago</h3>
+      <p id="resumoTotalPago">0</p>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Saldo restante</h3>
+      <p id="resumoSaldoRestante">0</p>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Parcelas pagas</h3>
+      <p id="resumoParcelasPagas">0</p>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Total em atraso</h3>
+      <p id="resumoTotalAtraso">0</p>
+    </div>
+
+    <div class="dashboard-card">
+      <h3>Parcelas atrasadas</h3>
+      <p id="resumoParcelasAtrasadas">0</p>
+    </div>
+  </div>
+</section>
+  <section class="section-box">
+  <h2>Progresso do Pagamento</h2>
+
+  <div style="background:#0f172a;border-radius:12px;overflow:hidden;height:26px;">
+    <div id="barraProgresso"
+         style="height:26px;width:0%;background:#1DB954;display:flex;align-items:center;justify-content:center;font-weight:bold;">
+      0%
+    </div>
+  </div>
+</section>
+  <section class="section-box">
+  <h2>Próxima Parcela</h2>
+
+  <div id="cardProximaParcela" class="dashboard-card" style="min-height:140px;">
+    <h3 style="margin-bottom:12px;">Nenhuma parcela carregada</h3>
+    <p style="font-size:16px;color:#e5e7eb;">As informações aparecerão aqui.</p>
+  </div>
+</section>
+
+  <section class="section-box">
+  <h2>Alertas</h2>
+
+  <div id="alertasCliente" class="result-box">
+    Nenhuma informação carregada.
+  </div>
+</section>
+
+  <section id="emprestimos" class="section-box">
+    <h2>Meu Empréstimo</h2>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="carregarEmprestimosCliente()">Atualizar</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Valor total</th>
+            <th>Parcelas</th>
+            <th>Valor por parcela</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaClienteEmprestimos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="parcelas" class="section-box">
+    <h2>Minhas Parcelas</h2>
+
+    <div class="section-actions">
+      <button class="btn-primary" onclick="carregarParcelasCliente()">Atualizar</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="alertas-table" id="tabelaClienteParcelas">
+        <thead>
+          <tr>
+            <th>Parcela</th>
+            <th>Valor</th>
+            <th>Vencimento</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+
+</div>
+<div id="pixModal" class="pix-modal hidden">
+  <div class="pix-modal-content">
+    <h3>Pagamento via PIX</h3>
+
+    <p><strong>Parcela:</strong> <span id="pixParcelaNumero"></span></p>
+    <p><strong>Valor:</strong> R$ <span id="pixValor"></span></p>
+    <p><strong>Chave PIX:</strong> <span id="pixChave">11999999999</span></p>
+
+    <input
+      type="text"
+      id="cnpjPagador"
+      placeholder="Digite o CNPJ do pagador"
+    />
+
+    <div class="pix-buttons">
+      <button onclick="copiarChavePix()">Copiar chave PIX</button>
+      <button onclick="confirmarPagamentoPix()">Já fiz o pagamento</button>
+      <button onclick="fecharPixModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  let meusEmprestimos = [];
+
+  async function carregarCliente(){
+    try{
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:3000/api/auth/me", {
+        headers:{
+          "Authorization":"Bearer " + token
+        }
+      });
+
+      const data = await res.json();
+
+      if(!res.ok){
+        alert(data.error || "Erro ao carregar dados do cliente");
+        return;
+      }
+
+      document.getElementById("clienteNome").innerText = data.nome || "-";
+      document.getElementById("clienteCnpj").innerText = data.cnpj || "-";
+      document.getElementById("clienteEmail").innerText = data.email || "-";
+      document.getElementById("clienteTelefone").innerText = data.telefone || "-";
+
+    }catch(error){
+      console.error(error);
+      alert("Erro ao carregar dados do cliente");
+    }
+  }
+
+  async function carregarEmprestimosCliente(){
+  try{
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("http://localhost:3000/api/emprestimos/me", {
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+
+    if(!res.ok){
+      alert(data.error || "Erro ao carregar empréstimos");
+      return;
+    }
+
+    meusEmprestimos = data;
+
+    const tabela = document.getElementById("tabelaClienteEmprestimos");
+    tabela.innerHTML = "";
+
+    if(!data.length){
+      tabela.innerHTML = `
+        <tr>
+          <td colspan="5">Nenhum empréstimo encontrado</td>
+        </tr>
+      `;
+
+      document.getElementById("resumoTotalEmprestimo").innerText = "0";
+      return;
+    }
+
+    data.forEach(emp => {
+      const status = emp.status || "pendente";
+      const statusClass = getStatusClass(status);
+
+      const valorTotalFormatado = parseFloat(emp.valor_total || 0).toFixed(2);
+      const valorParcelaFormatado = parseFloat(emp.valor_parcela || 0).toFixed(2);
+
+      tabela.innerHTML += `
+        <tr>
+          <td>${emp.id}</td>
+          <td>R$ ${valorTotalFormatado}</td>
+          <td>${emp.quantidade_parcelas}</td>
+          <td>R$ ${valorParcelaFormatado}</td>
+          <td class="${statusClass}">${status}</td>
+        </tr>
+      `;
+    });
+
+    const totalEmprestimo = data.reduce((acc, emp) => acc + Number(emp.valor_total || 0), 0);
+    document.getElementById("resumoTotalEmprestimo").innerText = `R$ ${totalEmprestimo.toFixed(2)}`;
+
+  }catch(error){
+    console.error(error);
+    alert("Erro ao carregar empréstimos");
+  }
+}
+
+  async function carregarParcelasCliente(){
+  try{
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("http://localhost:3000/api/emprestimos/parcelas/me", {
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+
+    if(!res.ok){
+      alert(data.error || "Erro ao carregar parcelas");
+      return;
+    }
+
+    const tabela = document.getElementById("tabelaClienteParcelas");
+    const corpo = tabela.querySelector("tbody");
+    corpo.innerHTML = "";
+
+    if(!data.length){
+      corpo.innerHTML = `
+        <tr>
+          <td colspan="5">Nenhuma parcela encontrada</td>
+        </tr>
+      `;
+
+      document.getElementById("resumoTotalPago").innerText = "R$ 0.00";
+      document.getElementById("resumoSaldoRestante").innerText = "R$ 0.00";
+      document.getElementById("resumoParcelasPagas").innerText = "0";
+      document.getElementById("resumoTotalAtraso").innerText = "R$ 0.00";
+      document.getElementById("resumoParcelasAtrasadas").innerText = "0";
+
+      const barra = document.getElementById("barraProgresso");
+      barra.style.width = "0%";
+      barra.innerText = "0%";
+
+      carregarAlertasCliente(data);
+      carregarProximaParcela(data);
+      return;
+    }
+
+    let totalPago = 0;
+    let totalGeral = 0;
+    let parcelasPagas = 0;
+    let totalAtraso = 0;
+    let parcelasAtrasadas = 0;
+
+    const hoje = new Date();
+    hoje.setHours(0,0,0,0);
+
+    data.forEach(parcela => {
+      let status = "pendente";
+
+      if(parcela.pago){
+        status = "pago";
+        totalPago += Number(parcela.valor || 0);
+        parcelasPagas++;
+      } else if(parcela.data_vencimento){
+        const venc = new Date(parcela.data_vencimento);
+        venc.setHours(0,0,0,0);
+
+        if(venc < hoje){
+          status = "atrasado";
+          totalAtraso += Number(parcela.valor || 0);
+          parcelasAtrasadas++;
+        }
+      }
+
+      totalGeral += Number(parcela.valor || 0);
+
+      const statusClass = getStatusClass(status);
+      const statusLabel = parcela.pago ? "Pago" : (status === "atrasado" ? "Atrasado" : "Pendente");
+      const actionCell = parcela.pago
+        ? `<span class="badge pago">Pago</span>`
+        : `<button class="btn-primary" onclick="abrirPixModal(${parcela.id}, ${parcela.numero_parcela}, ${parcela.valor})">Pagar via PIX</button>`;
+
+      corpo.innerHTML += `
+        <tr>
+          <td>${parcela.numero_parcela}</td>
+          <td>R$ ${Number(parcela.valor).toFixed(2)}</td>
+          <td>${parcela.data_vencimento ? new Date(parcela.data_vencimento).toLocaleDateString() : "-"}</td>
+          <td class="${statusClass}">${statusLabel}</td>
+          <td>${actionCell}</td>
+        </tr>
+      `;
+
+    });
+
+    const saldoRestante = totalGeral - totalPago;
+
+    document.getElementById("resumoTotalPago").innerText = `R$ ${totalPago.toFixed(2)}`;
+    document.getElementById("resumoSaldoRestante").innerText = `R$ ${saldoRestante.toFixed(2)}`;
+    document.getElementById("resumoParcelasPagas").innerText = parcelasPagas;
+    document.getElementById("resumoTotalAtraso").innerText = `R$ ${totalAtraso.toFixed(2)}`;
+    document.getElementById("resumoParcelasAtrasadas").innerText = parcelasAtrasadas;
+
+    const cardAtraso = document.getElementById("resumoTotalAtraso");
+      if(totalAtraso > 0){
+        cardAtraso.style.color = "#ef4444";
+      }else{
+        cardAtraso.style.color = "#1DB954";
+      }
+
+      const cardQtdAtraso = document.getElementById("resumoParcelasAtrasadas");
+      if(parcelasAtrasadas > 0){
+        cardQtdAtraso.style.color = "#ef4444";
+      }else{
+        cardQtdAtraso.style.color = "#1DB954";
+      }
+
+      const percentual = totalGeral > 0 ? Math.round((totalPago / totalGeral) * 100) : 0;
+      const barra = document.getElementById("barraProgresso");
+      barra.style.width = `${percentual}%`;
+      barra.innerText = `${percentual}%`;
+
+      carregarAlertasCliente(data);
+      carregarProximaParcela(data);
+
+  }catch(error){
+    console.error(error);
+    alert("Erro ao carregar parcelas");
+  }
+}
+  function baixarMeuContrato(){
+    const token = localStorage.getItem("token");
+
+    if(!meusEmprestimos.length){
+      alert("Nenhum empréstimo encontrado para baixar contrato");
+      return;
+    }
+
+    const emprestimo = meusEmprestimos[0];
+
+    const confirmar = confirm("Deseja baixar seu contrato?");
+    if(!confirmar) return;
+
+    window.open(`http://localhost:3000/api/emprestimos/contrato/${emprestimo.id}?token=${token}`);
+  }
+
+  function carregarProximaParcela(parcelas){
+  const card = document.getElementById("cardProximaParcela");
+
+  if(!parcelas || !parcelas.length){
+    card.innerHTML = `
+      <h3 style="margin-bottom:12px;">Nenhuma parcela encontrada</h3>
+      <p style="font-size:16px;color:#e5e7eb;">Você não possui parcelas cadastradas.</p>
+    `;
+    return;
+  }
+
+  const hoje = new Date();
+  hoje.setHours(0,0,0,0);
+
+  const pendentes = parcelas.filter(p => !p.pago);
+
+  if(!pendentes.length){
+    card.innerHTML = `
+      <h3 class="status-pago" style="margin-bottom:12px;">Tudo pago</h3>
+      <p style="font-size:16px;color:#e5e7eb;">Você não possui parcelas pendentes.</p>
+    `;
+    return;
+  }
+
+  const ordenadas = pendentes
+    .filter(p => p.data_vencimento)
+    .sort((a,b) => new Date(a.data_vencimento) - new Date(b.data_vencimento));
+
+  if(!ordenadas.length){
+    card.innerHTML = `
+      <h3 style="margin-bottom:12px;">Parcelas pendentes</h3>
+      <p style="font-size:16px;color:#e5e7eb;">Não foi possível determinar a próxima data de vencimento.</p>
+    `;
+    return;
+  }
+
+  const proxima = ordenadas[0];
+  const vencimento = new Date(proxima.data_vencimento);
+  vencimento.setHours(0,0,0,0);
+
+  let status = "Pendente";
+  let statusClass = "status-pendente";
+  let mensagem = "Fique atento ao vencimento da sua próxima parcela.";
+
+  if(vencimento < hoje){
+    status = "Atrasada";
+    statusClass = "status-atrasado";
+    mensagem = "Esta parcela está vencida. Regularize o quanto antes.";
+  }
+
+  const actionProxima = proxima.pago
+    ? `<span class="badge pago">Pago</span>`
+    : `<button class="btn-primary" onclick="abrirPixModal(${proxima.id}, ${proxima.numero_parcela}, ${proxima.valor})">Pagar via PIX</button>`;
+
+  card.innerHTML = `
+    <h3 style="margin-bottom:14px;">Parcela nº ${proxima.numero_parcela}</h3>
+
+    <p style="font-size:18px;margin-bottom:8px;">
+      <strong>Valor:</strong> R$ ${proxima.valor}
+    </p>
+
+    <p style="font-size:18px;margin-bottom:8px;">
+      <strong>Vencimento:</strong> ${new Date(proxima.data_vencimento).toLocaleDateString()}
+    </p>
+
+    <p class="${statusClass}" style="font-size:18px;margin-bottom:10px;">
+      <strong>Status:</strong> ${status}
+    </p>
+
+    <div style="margin-top:12px;">${actionProxima}</div>
+
+    <p style="font-size:15px;color:#cbd5e1;">
+      ${mensagem}
+    </p>
+  `;
+}
+
+  function carregarAlertasCliente(parcelas){
+  const box = document.getElementById("alertasCliente");
+
+  if(!parcelas || !parcelas.length){
+    box.innerHTML = "Você não possui parcelas cadastradas.";
+    return;
+  }
+
+  const hoje = new Date();
+  hoje.setHours(0,0,0,0);
+
+  const atrasadas = parcelas
+    .filter(p => !p.pago && p.data_vencimento)
+    .filter(p => {
+      const venc = new Date(p.data_vencimento);
+      venc.setHours(0,0,0,0);
+      return venc < hoje;
+    });
+
+  if(!atrasadas.length){
+    box.innerHTML = `
+      <span class="status-pago">Tudo certo!</span>
+      Todas as parcelas estão pagas ou em dia.
+    `;
+    return;
+  }
+
+  const rows = atrasadas.map(p => {
+    const pagarBtn = `<button class="btn-primary" onclick="abrirPixModal(${p.id}, ${p.numero_parcela}, ${p.valor})">Pagar via PIX</button>`;
+    const statusClass = p.pago ? "status-pago" : "status-atrasado";
+    const statusText = p.pago ? "Pago" : "Atrasado";
+    return `
+      <tr>
+        <td>${p.numero_parcela}</td>
+        <td>R$ ${Number(p.valor).toFixed(2)}</td>
+        <td>${new Date(p.data_vencimento).toLocaleDateString()}</td>
+        <td class="${statusClass}">${statusText}</td>
+        <td>${p.pago ? '<span class="badge pago">Pago</span>' : pagarBtn}</td>
+      </tr>
+    `;
+  }).join("");
+
+  box.innerHTML = `
+    <p class="status-atrasado">Atenção: você possui ${atrasadas.length} parcela(s) em atraso. Por favor, entre em contato.</p>
+    <div class="table-wrapper">
+      <table class="alertas-table">
+        <thead>
+          <tr>
+            <th>Parcela</th>
+            <th>Valor</th>
+            <th>Vencimento</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+        ${rows}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+  carregarCliente();
+  carregarEmprestimosCliente();
+  carregarParcelasCliente();
+
+  let parcelaSelecionada = null;
+
+function abrirPixModal(parcelaId, numeroParcela, valor) {
+  parcelaSelecionada = parcelaId;
+
+  document.getElementById("pixParcelaNumero").textContent = numeroParcela;
+  document.getElementById("pixValor").textContent = Number(valor).toFixed(2);
+  document.getElementById("pixModal").classList.remove("hidden");
+}
+
+function fecharPixModal() {
+  document.getElementById("pixModal").classList.add("hidden");
+  document.getElementById("cnpjPagador").value = "";
+  parcelaSelecionada = null;
+}
+
+function copiarChavePix() {
+  const chave = document.getElementById("pixChave").textContent;
+
+  navigator.clipboard.writeText(chave)
+    .then(() => alert("Chave PIX copiada!"))
+    .catch(() => alert("Erro ao copiar chave."));
+}
+
+async function confirmarPagamentoPix() {
+  const token = localStorage.getItem("token");
+  const cnpjPagador = document.getElementById("cnpjPagador").value.trim();
+  const chavePix = document.getElementById("pixChave").textContent.trim();
+
+  if (!parcelaSelecionada) {
+    alert("Nenhuma parcela selecionada.");
+    return;
+  }
+
+  if (!cnpjPagador) {
+    alert("Informe o CNPJ.");
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:3000/api/pagamentos/pix/pagar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        parcela_id: parcelaSelecionada,
+        cnpj_pagador: cnpjPagador,
+        chave_pix: chavePix
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.erro || "Erro ao registrar pagamento.");
+      return;
+    }
+
+    alert("Pagamento registrado! Aguarde confirmação.");
+    fecharPixModal();
+
+    if (typeof carregarParcelas === "function") {
+      carregarParcelas();
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Erro de conexão.");
+  }
+}
+  
+</script>
+
+</body>
+</html>

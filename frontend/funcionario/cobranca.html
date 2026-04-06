@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cobrança - CrediFlex</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="nav-left">
+      <div class="logo"><img src="/img/logocrediflexconletras.png" alt="CrediFlex com letras" class="logo-img"></div>
+      <nav class="nav-links" id="navLinks"></nav>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="page-header">
+    <div class="page-header-box">
+      <h1>Gestão de Cobrança</h1>
+      <p>
+        Acompanhe parcelas pendentes, identifique atrasos e registre
+        pagamentos de forma rápida e organizada.
+      </p>
+
+      <div class="quick-links">
+        <a href="painel.html">Dashboard</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="emprestimos.html">Empréstimos</a>
+        <a href="perfil-cliente.html">Perfil do cliente</a>
+      </div>
+    </div>
+
+    <div class="page-image-placeholder">
+      <img src="/img/cobranca.png" alt="Cobrança" style="width:100%;height:auto;border-radius:8px;">
+    </div>
+  </section>
+
+  <section class="section-box">
+    <h2>Parcelas para cobrança</h2>
+
+    <div class="section-actions" style="justify-content: space-between; align-items: center;">
+      <button class="btn-primary" onclick="abrirCobrancas(this)">Abrir</button>
+      <div class="search-box" style="max-width: 320px;">
+        <input id="buscarCnpjCobranca" placeholder="Buscar por CNPJ" onkeydown="if(event.key==='Enter') filtrarCobrancas()" />
+        <button class="btn-secondary search-btn" onclick="filtrarCobrancas()" type="button" aria-label="Buscar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="17.5" y1="17.5" x2="22" y2="22"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="boxCobrancas" class="hidden">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>CNPJ</th>
+              <th>Parcela</th>
+              <th>Valor</th>
+              <th>Vencimento</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCobrancas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-content"><div class="footer-logo"><img src="/img/logocrediflex.png" alt="CrediFlex" class="footer-logo-img"></div>
+    <div>
+      <strong>CrediFlex</strong>
+      <p>Soluções em crédito parcelado</p>
+    </div>
+    <div>
+      <p>Instagram</p>
+      <p>Facebook</p>
+      <p>WhatsApp</p>
+    </div>
+    <div>
+      <p>Contato</p>
+      <p>Suporte</p>
+      <p>Termos e privacidade</p>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  renderNavbar();
+
+  async function abrirCobrancas(button){
+    const box = document.getElementById("boxCobrancas");
+    const hidden = box.classList.contains("hidden");
+
+    if(hidden){
+      box.classList.remove("hidden");
+      button.innerText = "Fechar";
+      await carregarCobrancas();
+      box.scrollIntoView({ behavior:"smooth", block:"start" });
+    }else{
+      box.classList.add("hidden");
+      button.innerText = "Abrir";
+    }
+  }
+
+  async function carregarCobrancas() {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch("http://localhost:3000/api/emprestimos/cobrancas", {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || "Erro ao carregar cobranças");
+        return;
+      }
+
+      if (!Array.isArray(data)) {
+        alert("Resposta inválida do servidor");
+        return;
+      }
+
+      const tabela = document.getElementById("tabelaCobrancas");
+      tabela.innerHTML = "";
+
+      if(!data.length){
+        tabela.innerHTML = `
+          <tr>
+            <td colspan="8">Nenhuma cobrança encontrada</td>
+          </tr>
+        `;
+        return;
+      }
+
+      data.forEach((item) => {
+        const statusClass = getStatusClass(item.status);
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${item.id}</td>
+            <td>${item.cliente_nome}</td>
+            <td>${item.cliente_cnpj || "-"}</td>
+            <td>${item.numero_parcela}</td>
+            <td>R$ ${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td>${item.data_vencimento ? new Date(item.data_vencimento).toLocaleDateString() : "-"}</td>
+            <td class="${statusClass}">${item.status}</td>
+            <td>
+              ${
+                item.pago
+                  ? "Pago"
+                  : `<button class="btn-primary" onclick="marcarComoPaga(${item.id})">Receber</button>`
+              }
+            </td>
+          </tr>
+        `;
+      });
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao carregar cobranças");
+    }
+  }
+
+  window.marcarComoPaga = async function(id) {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`http://localhost:3000/api/emprestimos/cobrancas/pagar/${id}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        }
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || "Erro ao registrar pagamento");
+        return;
+      }
+
+      alert(data.message || "Pagamento registrado com sucesso");
+      carregarCobrancas();
+
+    } catch (error) {
+      console.error(error);
+      alert("Erro ao registrar pagamento");
+    }
+  };
+
+  function normalizeCnpj(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    return value
+      .toString()
+      .toLowerCase()
+      .replace(/[\.\-\/\s]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function filtrarCobrancas(){
+    const termo = normalizeCnpj(document.getElementById("buscarCnpjCobranca").value);
+    const rows = document.querySelectorAll("#tabelaCobrancas tr");
+
+    rows.forEach(row => {
+      const cnpj = normalizeCnpj(row.children[2]?.innerText || "");
+      row.style.display = cnpj.includes(termo) ? "" : "none";
+    });
+  }
+</script>
+
+</body>
+</html>
